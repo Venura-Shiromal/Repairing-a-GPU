@@ -23,7 +23,7 @@ Earlier in life, I had around three cheap GPUs fail and threw them away assuming
 * Checked the PSU **6-pin** power rail and motherboard **PCIe x16** slot—both looked good.
 * Probed the GPU's PCIe edge connector pins with a multimeter for shorts or corrosion; none found. The fault was deeper on the card.
 
-*(Insert reference image: `media/pcie-pinout.png` — PCIe edge pinout used during initial checks)*
+![PCIe x16 3.0 pinout diagram](media/pcie-pinout.jpg)
 
 ### Day 3 — Symptoms, VRM Theory, and Finding Blown Fuse `F3`
 * Mapped the symptoms:
@@ -35,7 +35,7 @@ Earlier in life, I had around three cheap GPUs fail and threw them away assuming
 * Located the **10 A SMD fuse (`F3`)** marked `"10"` near the `12V` input side and measured **open circuit (`OL`)** across its pads—confirming it had blown.
 * Found boardview software and a matching boardview file to trace the rail.
 
-*(Insert screenshot: `media/boardview-f3.png` — Boardview around `F3` and the `12V` rail)*
+![Boardview of GTX 1060 3GB](media/boardview.png)
 
 ### Day 4 — Tracing the `12V` Short to an `AON6414A` MOSFET
 * Measured from both sides of `F3`: one side tied to the `12V` PCIe input, and the downstream side read **~0.4 Ω to Ground**—a hard short that would pull well over `10 A` and blow the fuse.
@@ -46,7 +46,7 @@ Earlier in life, I had around three cheap GPUs fail and threw them away assuming
 * With only one basic soldering iron, I removed the blown `F3` fuse first; its downstream pad still read shorted to Ground as expected.
 
 ### Day 5 — Stalled on Removal
-* Attempted to desolder the suspect `AON6414A` with a single standard soldering iron. Heat sinking on the board made removal tough, so I paused for the day rather than forcing it.
+* Attempted to desolder the suspect `AON6414A` with a single standard soldering iron. It only made things worse, so I paused for the day rather than forcing it.
 
 ### Day 6 — Prying the Shorted IC Off & Proving the Short With a Jumper
 * Without a hot-air station/preheater available, I worked the damaged `AON6414A` free using my soldering iron and careful prying.
@@ -54,7 +54,7 @@ Earlier in life, I had around three cheap GPUs fail and threw them away assuming
 * **Win:** Re-checking the `F3` downstream pad to Ground jumped from near-short to **~5 kΩ**—the dead short was gone.
 * **Jumper proof:** With meter probes on Ground and the `F3` downstream pad, briefly touching a jumper wire across the empty **Source** and **Drain** pads brought the short right back (`~0 Ω`); removing the jumper returned it to **~5 kΩ**.
 
-*(Insert photo: `media/lifted-gate-pad.jpg` — PCB after removing the shorted `AON6414A`, showing the lifted Gate pad)*
+![IC removed with it's pad damaged](media/gpu-front.jpg)
 
 * **Next step:** Ordered a replacement `10 A` SMD fuse and replacement `AON6414A` MOSFET. Next up is repairing/bodging the lifted `Pin 4` gate connection cleanly, soldering the new MOSFET and fuse, checking for shorts, and testing POST.
 
